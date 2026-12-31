@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rice Doctor | AI Crop Health</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f8f1;
+            color: #183b27;
+        }
+
+        header {
+            background: #123d28;
+            color: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: #a8e063;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+            font-size: 15px;
+        }
+
+        .hero {
+            padding: 75px 8%;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            align-items: center;
+            gap: 40px;
+            background: linear-gradient(120deg, #e7f5df, #f7fbf2);
+        }
+
+        .hero h1 {
+            font-size: clamp(36px, 5vw, 58px);
+            line-height: 1.15;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: #328344;
+        }
+
+        .hero p {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #52685a;
+            max-width: 550px;
+        }
+
+        .hero img {
+            width: 100%;
+            max-height: 340px;
+            object-fit: cover;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px #183b2725;
+        }
+
+        .button {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 14px 25px;
+            border: none;
+            border-radius: 10px;
+            background: #258344;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .button:hover {
+            background: #176332;
+        }
+
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .section {
+            padding: 65px 8%;
+            text-align: center;
+        }
+
+        .section h2 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .section-description {
+            color: #718075;
+            margin-bottom: 35px;
+        }
+
+        .upload-card {
+            max-width: 650px;
+            margin: auto;
+            padding: 35px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 35px #183b2712;
+        }
+
+        .upload-area {
+            border: 2px dashed #8dbb91;
+            border-radius: 15px;
+            padding: 35px 15px;
+            background: #f7fbf5;
+        }
+
+        .upload-area h3 {
+            margin-bottom: 10px;
+        }
+
+        input[type="file"] {
+            margin-top: 20px;
+            max-width: 100%;
+        }
+
+        #preview {
+            display: none;
+            max-width: 100%;
+            max-height: 250px;
+            margin: 20px auto 0;
+            border-radius: 12px;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 22px;
+            border-radius: 14px;
+            background: #edf8ec;
+            text-align: left;
+        }
+
+        #result h3 {
+            color: #258344;
+            margin-bottom: 12px;
+        }
+
+        #result p {
+            margin: 8px 0;
+            overflow-wrap: anywhere;
+        }
+
+        #status {
+            margin-top: 15px;
+            color: #52685a;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            margin-top: 35px;
+        }
+
+        .feature {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px #183b2710;
+        }
+
+        .feature .emoji {
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+
+        .feature p {
+            color: #718075;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        .whatsapp {
+            background: #e3f4e3;
+        }
+
+        footer {
+            background: #123d28;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .language-button {
+            background: #a8e063;
+            color: #123d28;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .language-button:hover {
+            background: #91cc4e;
+        }
+
+        @media (max-width: 750px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 50px 6%;
+            }
+
+            nav {
+                width: 100%;
+            }
+
+            nav a {
+                margin: 0 12px 0 0;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .upload-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">🌾 Rice <span>Doctor</span></div>
+
+        <nav>
+            <a href="#home" data-en="Home" data-kn="ಮುಖಪುಟ">Home</a>
+            <a href="#detect" data-en="Detect Disease" data-kn="ರೋಗ ಪತ್ತೆ">Detect Disease</a>
+            <a href="#features" data-en="Features" data-kn="ವೈಶಿಷ್ಟ್ಯಗಳು">Features</a>
+            <a href="#contact" data-en="Contact" data-kn="ಸಂಪರ್ಕ">Contact</a>
+        </nav>
+
+        <button id="langToggle" class="language-button" onclick="toggleLanguage()">
+            ಕನ್ನಡ
+        </button>
+    </header>
+
+    <section class="hero" id="home">
+        <div>
+            <h1 data-en="Rice Doctor" data-kn="ರೈಸ್ ಡಾಕ್ಟರ್">
+                Rice Doctor
+            </h1>
+
+            <p data-en="Identify rice leaf diseases using Artificial Intelligence. Upload a leaf image and let Rice Doctor analyze it using our trained AI model."
+                data-kn="ಕೃತಕ ಬುದ್ಧಿಮತ್ತೆಯ ಮೂಲಕ ಭತ್ತದ ಎಲೆ ರೋಗಗಳನ್ನು ಪತ್ತೆಹಚ್ಚಿ. ಎಲೆಯ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ, ನಮ್ಮ ತರಬೇತಿ ಪಡೆದ AI ಮಾದರಿಯಿಂದ ವಿಶ್ಲೇಷಿಸಿ.">
+                Identify rice leaf diseases using Artificial Intelligence.
+                Upload a leaf image and let Rice Doctor analyze it using
+                our trained AI model.
+            </p>
+
+            <a href="#detect" class="button" data-en="Start Disease Detection →" data-kn="ರೋಗ ಪತ್ತೆ ಪ್ರಾರಂಭಿಸಿ →">
+                Start Disease Detection →
+            </a>
+        </div>
+
+        <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=900" alt="Green agricultural field">
+    </section>
+
+    <section class="section" id="detect">
+        <h2 data-en="🌿 AI Rice Disease Detection" data-kn="🌿 AI ಭತ್ತದ ರೋಗ ಪತ್ತೆ">
+            🌿 AI Rice Disease Detection
+        </h2>
+
+        <p class="section-description" data-en="Upload a clear image of a rice leaf to check its health."
+            data-kn="ಭತ್ತದ ಎಲೆಯ ಆರೋಗ್ಯವನ್ನು ಪರಿಶೀಲಿಸಲು ಸ್ಪಷ್ಟವಾದ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.">
+            Upload a clear image of a rice leaf to check its health.
+        </p>
+
+        <div class="upload-card">
+            <div class="upload-area">
+                <h3 data-en="Upload Rice Leaf Image" data-kn="ಭತ್ತದ ಎಲೆಯ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ">
+                    Upload Rice Leaf Image
+                </h3>
+
+                <p data-en="Choose a JPG, PNG or WEBP image" data-kn="JPG, PNG ಅಥವಾ WEBP ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ">
+                    Choose a JPG, PNG or WEBP image
+                </p>
+
+                <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
+
+                <img id="preview" alt="Selected rice leaf preview">
+            </div>
+
+            <button class="button" id="analyzeButton" onclick="analyzeImage()" data-en="Analyze Image"
+                data-kn="ಚಿತ್ರವನ್ನು ವಿಶ್ಲೇಷಿಸಿ">
+                Analyze Image
+            </button>
+
+            <p id="status"></p>
+
+            <div id="result">
+                <h3 data-en="AI Detection Result" data-kn="AI ಪತ್ತೆ ಫಲಿತಾಂಶ">
+                    AI Detection Result
+                </h3>
+
+                <p>
+                    <strong data-en="Predicted Disease:" data-kn="ಪತ್ತೆಯಾದ ರೋಗ:">Predicted Disease:</strong>
+                    <span id="disease"></span>
+                </p>
+
+                <p>
+                    <strong data-en="Model Confidence:" data-kn="ಮಾದರಿಯ ವಿಶ್ವಾಸಾರ್ಹತೆ:">Model Confidence:</strong>
+                    <span id="confidence"></span>
+                </p>
+
+                <div id="topPredictions"></div>
+                <div id="advisory"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="features">
+        <h2 data-en="Why Rice Doctor?" data-kn="ರೈಸ್ ಡಾಕ್ಟರ್ ಏಕೆ?">
+            Why Rice Doctor?
+        </h2>
+
+        <p class="section-description" data-en="AI-powered assistance for smarter rice farming."
+            data-kn="ಸ್ಮಾರ್ಟ್ ಭತ್ತದ ಕೃಷಿಗಾಗಿ AI ಆಧಾರಿತ ಸಹಾಯ.">
+            AI-powered assistance for smarter rice farming.
+        </p>
+
+        <div class="features">
+            <div class="feature">
+                <div class="emoji">🤖</div>
+                <h3 data-en="AI Detection" data-kn="AI ರೋಗ ಪತ್ತೆ">
+                    AI Detection
+                </h3>
+                <p data-en="Uses a trained MobileNetV2 model to classify rice leaf images."
+                    data-kn="ಭತ್ತದ ಎಲೆಗಳ ಚಿತ್ರಗಳನ್ನು ವರ್ಗೀಕರಿಸಲು ತರಬೇತಿ ಪಡೆದ MobileNetV2 ಮಾದರಿಯನ್ನು ಬಳಸುತ್ತದೆ.">
+                    Uses a trained MobileNetV2 model to classify rice leaf images.
+                </p>
+            </div>
+
+            <div class="feature">
+                <div class="emoji">📱</div>
+                <h3 data-en="Farmer Friendly" data-kn="ರೈತ ಸ್ನೇಹಿ">
+                    Farmer Friendly
+                </h3>
+                <p data-en="Designed with simple access for farmers through digital tools."
+                    data-kn="ಡಿಜಿಟಲ್ ಸಾಧನಗಳ ಮೂಲಕ ರೈತರು ಸುಲಭವಾಗಿ ಬಳಸುವಂತೆ ವಿನ್ಯಾಸಗೊಳಿಸಲಾಗಿದೆ.">
+                    Designed with simple access for farmers through digital tools.
+                </p>
+            </div>
+
+            <div class="feature">
+                <div class="emoji">🌱</div>
+                <h3 data-en="Crop Awareness" data-kn="ಬೆಳೆ ಅರಿವು">
+                    Crop Awareness
+                </h3>
+                <p data-en="Helps farmers identify supported rice leaf disease categories."
+                    data-kn="ಭತ್ತದ ಎಲೆಗಳ ವಿವಿಧ ರೋಗಗಳನ್ನು ಗುರುತಿಸಲು ರೈತರಿಗೆ ಸಹಾಯ ಮಾಡುತ್ತದೆ.">
+                    Helps farmers identify supported rice leaf disease categories.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section whatsapp" id="contact">
+        <h2 data-en="Rice Doctor on WhatsApp" data-kn="ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ರೈಸ್ ಡಾಕ್ಟರ್">
+            Rice Doctor on WhatsApp
+        </h2>
+
+        <p class="section-description" data-en="Our next step is to connect farmers with Rice Doctor through WhatsApp."
+            data-kn="ವಾಟ್ಸಾಪ್ ಮೂಲಕ ರೈತರನ್ನು ರೈಸ್ ಡಾಕ್ಟರ್‌ನೊಂದಿಗೆ ಸಂಪರ್ಕಿಸುವುದು ನಮ್ಮ ಮುಂದಿನ ಹಂತವಾಗಿದೆ.">
+            Our next step is to connect farmers with Rice Doctor through WhatsApp.
+        </p>
+
+        <p data-en="WhatsApp integration will be activated after configuring the official WhatsApp Business API."
+            data-kn="ಅಧಿಕೃತ WhatsApp Business API ಸಂರಚಿಸಿದ ನಂತರ ವಾಟ್ಸಾಪ್ ಸಂಪರ್ಕವನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲಾಗುತ್ತದೆ.">
+            WhatsApp integration will be activated after configuring the official WhatsApp Business API.
+        </p>
+    </section>
+
+    <footer>
+        <p data-en="© 2026 Rice Doctor | AI-Powered Rice Crop Health Assistant"
+            data-kn="© 2026 ರೈಸ್ ಡಾಕ್ಟರ್ | AI ಆಧಾರಿತ ಭತ್ತದ ಬೆಳೆ ಆರೋಗ್ಯ ಸಹಾಯಕ">
+            © 2026 Rice Doctor | AI-Powered Rice Crop Health Assistant
+        </p>
+    </footer>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000";
+
+        const imageInput = document.getElementById("imageInput");
+        const preview = document.getElementById("preview");
+
+        let currentLanguage = "en";
+
+        const translations = {
+            "Healthy": "ಆರೋಗ್ಯಕರ",
+            "bacterial_leaf_blight": "ಬ್ಯಾಕ್ಟೀರಿಯಲ್ ಎಲೆ ಅಂಗಮಾರಿ",
+            "brown_spot": "ಕಂದು ಚುಕ್ಕೆ ರೋಗ",
+            "leaf_blast": "ಎಲೆ ಅಂಗಮಾರಿ",
+            "leaf_scald": "ಎಲೆ ಸುಡು ರೋಗ",
+            "narrow_brown_spot": "ಕಿರಿದಾದ ಕಂದು ಚುಕ್ಕೆ ರೋಗ",
+            "neck_blast": "ಕುತ್ತಿಗೆ ಅಂಗಮಾರಿ",
+            "rice_hispa": "ಅಕ್ಕಿ ಹಿಸ್ಪಾ ಕೀಟ",
+            "sheath_blight": "ಕವಚ ಅಂಗಮಾರಿ",
+            "tungro": "ಟುಂಗ್ರೋ ರೋಗ",
+
+            "Healthy Rice Leaf": "ಆರೋಗ್ಯಕರ ಭತ್ತದ ಎಲೆ",
+            "Bacterial Leaf Blight": "ಬ್ಯಾಕ್ಟೀರಿಯಲ್ ಎಲೆ ಅಂಗಮಾರಿ",
+            "Brown Spot": "ಕಂದು ಚುಕ್ಕೆ ರೋಗ",
+            "Leaf Blast": "ಎಲೆ ಅಂಗಮಾರಿ",
+            "Leaf Scald": "ಎಲೆ ಸುಡು ರೋಗ",
+            "Narrow Brown Spot": "ಕಿರಿದಾದ ಕಂದು ಚುಕ್ಕೆ ರೋಗ",
+            "Neck Blast": "ಕುತ್ತಿಗೆ ಅಂಗಮಾರಿ",
+            "Rice Hispa": "ಅಕ್ಕಿ ಹಿಸ್ಪಾ ಕೀಟ",
+            "Sheath Blight": "ಕವಚ ಅಂಗಮಾರಿ",
+            "Rice Tungro": "ಟುಂಗ್ರೋ ರೋಗ"
+        };
+
+        function translateDisease(name) {
+            if (currentLanguage === "kn") {
+                return translations[name] || name;
+            }
+            return name;
+        }
+
+        function setStatus(en, kn) {
+            document.getElementById("status").textContent =
+                currentLanguage === "kn" ? kn : en;
+        }
+
+        function toggleLanguage() {
+            currentLanguage = currentLanguage === "en" ? "kn" : "en";
+
+            document.querySelectorAll("[data-en][data-kn]").forEach(element => {
+                element.textContent =
+                    currentLanguage === "kn"
+                        ? element.getAttribute("data-kn")
+                        : element.getAttribute("data-en");
+            });
+
+            document.getElementById("langToggle").textContent =
+                currentLanguage === "en" ? "ಕನ್ನಡ" : "English";
+
+            if (document.getElementById("result").style.display === "block") {
+                updateResultLanguage();
+            }
+        }
+
+        function updateResultLanguage() {
+            const diseaseElement = document.getElementById("disease");
+            const originalDisease = diseaseElement.dataset.original || diseaseElement.textContent;
+
+            diseaseElement.dataset.original = originalDisease;
+            diseaseElement.textContent = translateDisease(originalDisease);
+
+            const top = document.getElementById("topPredictions");
+            if (top.dataset.original) {
+                const predictions = JSON.parse(top.dataset.original);
+                top.innerHTML = "";
+
+                const heading = document.createElement("p");
+                const strong = document.createElement("strong");
+                strong.textContent = currentLanguage === "kn"
+                    ? "ಅಗ್ರ ಮುನ್ಸೂಚನೆಗಳು:"
+                    : "Top predictions:";
+                heading.appendChild(strong);
+                top.appendChild(heading);
+
+                predictions.forEach(item => {
+                    const p = document.createElement("p");
+                    p.textContent =
+                        translateDisease(item.disease) + ": " +
+                        Number(item.confidence).toFixed(2) + "%";
+                    top.appendChild(p);
+                });
+            }
+
+            renderAdvisory();
+        }
+
+        let latestAdvisory = null;
+
+        function renderAdvisory() {
+            const advisoryBox = document.getElementById("advisory");
+            advisoryBox.innerHTML = "";
+
+            if (!latestAdvisory) return;
+
+            const advisory = latestAdvisory;
+
+            const heading = document.createElement("h3");
+            heading.textContent = currentLanguage === "kn"
+                ? "🌱 ರೈತರಿಗೆ ಸಲಹೆ"
+                : "🌱 Farmer Advisory";
+            advisoryBox.appendChild(heading);
+
+            const message = document.createElement("p");
+
+            if (advisory.status === "healthy") {
+                message.textContent = currentLanguage === "kn"
+                    ? "ಬೆಂಬಲಿತ ಭತ್ತದ ಎಲೆ ರೋಗ ಪತ್ತೆಯಾಗಿಲ್ಲ."
+                    : advisory.message;
+            } else if (advisory.status === "advisory_pending") {
+                message.textContent = currentLanguage === "kn"
+                    ? "AI " + translateDisease(advisory.disease) +
+                    " ಇರುವ ಸಾಧ್ಯತೆಯನ್ನು ಗುರುತಿಸಿದೆ. ಇದು ಚಿತ್ರದ ಆಧಾರಿತ ಮುನ್ಸೂಚನೆ ಮಾತ್ರ; ಹೊಲದಲ್ಲಿ ಪರಿಶೀಲನೆ ಅಗತ್ಯ."
+                    : advisory.message;
+            } else {
+                message.textContent = advisory.message;
+            }
+
+            advisoryBox.appendChild(message);
+
+            if (advisory.region) {
+                const location = document.createElement("p");
+                location.textContent = currentLanguage === "kn"
+                    ? "📍 ಪ್ರದೇಶ: " + advisory.region.district + ", " + advisory.region.state
+                    : "📍 Region: " + advisory.region.district + ", " + advisory.region.state;
+                advisoryBox.appendChild(location);
+            }
+
+            const stepsHeading = document.createElement("h4");
+            stepsHeading.textContent = currentLanguage === "kn"
+                ? "ಶಿಫಾರಸು ಮಾಡಿದ ಮುಂದಿನ ಕ್ರಮಗಳು"
+                : "Recommended Next Steps";
+            advisoryBox.appendChild(stepsHeading);
+
+            const kannadaSteps = [
+                "ಪೀಡಿತ ಹೊಲದಲ್ಲಿರುವ ಹೆಚ್ಚಿನ ಎಲೆಗಳು ಮತ್ತು ಗಿಡಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
+                "ಪೀಡಿತ ಭಾಗದ ಸ್ಪಷ್ಟ ಚಿತ್ರಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ.",
+                "ಬೆಳೆಯ ಬೆಳವಣಿಗೆಯ ಹಂತ ಮತ್ತು ಪೀಡಿತ ಹೊಲದ ವಿಸ್ತೀರ್ಣವನ್ನು ದಾಖಲಿಸಿ.",
+                "ಕೀಟನಾಶಕ ಅಥವಾ ಗೊಬ್ಬರ ಬಳಸುವ ಮೊದಲು ಸ್ಥಳೀಯ ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರವನ್ನು ಸಂಪರ್ಕಿಸಿ."
+            ];
+
+            const healthyKannadaSteps = [
+                "ಬೆಳೆಯನ್ನು ನಿಯಮಿತವಾಗಿ ಪರಿಶೀಲಿಸುತ್ತಿರಿ.",
+                "ಮಣ್ಣಿನ ಪರೀಕ್ಷೆಯ ಆಧಾರದ ಮೇಲೆ ಸಮತೋಲಿತ ಗೊಬ್ಬರ ಬಳಸಿ.",
+                "ಹೊಸ ರೋಗ ಲಕ್ಷಣಗಳಿಗಾಗಿ ಹೊಲವನ್ನು ನಿಯಮಿತವಾಗಿ ಪರಿಶೀಲಿಸಿ."
+            ];
+
+            const stepsList = document.createElement("ol");
+
+            advisory.next_steps.forEach((step, index) => {
+                const item = document.createElement("li");
+
+                if (currentLanguage === "kn") {
+                    item.textContent = advisory.status === "healthy"
+                        ? (healthyKannadaSteps[index] || step)
+                        : (kannadaSteps[index] || step);
+                } else {
+                    item.textContent = step;
+                }
+
+                stepsList.appendChild(item);
+            });
+
+            advisoryBox.appendChild(stepsList);
+
+            if (advisory.treatment) {
+                const treatmentHeading = document.createElement("h4");
+                treatmentHeading.textContent = currentLanguage === "kn"
+                    ? "ಚಿಕಿತ್ಸೆಯ ಮಾಹಿತಿ"
+                    : "Treatment Information";
+                advisoryBox.appendChild(treatmentHeading);
+
+                const treatmentMessage = document.createElement("p");
+                treatmentMessage.textContent = currentLanguage === "kn"
+                    ? "ಉಡುಪಿ ಜಿಲ್ಲೆಯ ಸ್ಥಳೀಯ ಪರಿಶೀಲನೆಯ ನಂತರ ಚಿಕಿತ್ಸೆಯ ಮತ್ತು ವೆಚ್ಚದ ಶಿಫಾರಸುಗಳನ್ನು ಸೇರಿಸಲಾಗುತ್ತದೆ."
+                    : advisory.treatment.message;
+                advisoryBox.appendChild(treatmentMessage);
+            }
+        }
+
+        imageInput.addEventListener("change", function () {
+            const file = this.files[0];
+
+            document.getElementById("result").style.display = "none";
+            document.getElementById("status").textContent = "";
+
+            if (file) {
+                preview.src = URL.createObjectURL(file);
+                preview.style.display = "block";
+            } else {
+                preview.style.display = "none";
+            }
+        });
+
+        async function analyzeImage() {
+            const file = imageInput.files[0];
+            const result = document.getElementById("result");
+            const button = document.getElementById("analyzeButton");
+
+            if (!file) {
+                setStatus(
+                    "Please select a rice leaf image first.",
+                    "ದಯವಿಟ್ಟು ಮೊದಲು ಭತ್ತದ ಎಲೆಯ ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ."
+                );
+                return;
+            }
+
+            setStatus(
+                "AI is analyzing your image. Please wait...",
+                "AI ನಿಮ್ಮ ಚಿತ್ರವನ್ನು ವಿಶ್ಲೇಷಿಸುತ್ತಿದೆ. ದಯವಿಟ್ಟು ಕಾಯಿರಿ..."
+            );
+
+            result.style.display = "none";
+            button.disabled = true;
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            try {
+                const response = await fetch(`${API_URL}/predict`, {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.status === "invalid_image") {
+                    result.style.display = "none";
+                    latestAdvisory = null;
+
+                    let message = "";
+
+                    if (data.category === "other_plant") {
+                        message = currentLanguage === "kn"
+                            ? "🌿 ಈ ಚಿತ್ರವು ಬೇರೆ ಸಸ್ಯದಂತೆ ಕಾಣುತ್ತದೆ.\n\nರೈಸ್ ಡಾಕ್ಟರ್ ಭತ್ತದ ಎಲೆಗಳ ರೋಗಗಳನ್ನು ಮಾತ್ರ ಗುರುತಿಸುತ್ತದೆ.\n\nದಯವಿಟ್ಟು ಭತ್ತದ ಎಲೆಯ ಸ್ಪಷ್ಟವಾದ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ."
+                            : "🌿 Unsupported Plant\n\nThis appears to be a different plant. Rice Doctor is trained exclusively to identify rice leaf diseases.\n\nPlease upload a clear photograph of a rice leaf.";
+
+                    } else if (data.category === "non_plant") {
+                        message = currentLanguage === "kn"
+                            ? "⚠️ ಈ ಚಿತ್ರದಲ್ಲಿ ಸಸ್ಯ ಕಂಡುಬಂದಿಲ್ಲ.\n\nದಯವಿಟ್ಟು ಭತ್ತದ ಎಲೆಯ ಸ್ಪಷ್ಟವಾದ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ."
+                            : "⚠️ Invalid Image\n\nThis image does not appear to contain a plant.\n\nPlease upload a clear photograph of a rice leaf.";
+
+                    } else {
+                        message = currentLanguage === "kn"
+                            ? "⚠️ ಈ ಚಿತ್ರವು ಭತ್ತದ ಎಲೆಯೇ ಎಂದು ಖಚಿತಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.\n\nದಯವಿಟ್ಟು ಮತ್ತೊಂದು ಸ್ಪಷ್ಟವಾದ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ."
+                            : "⚠️ Unable to Verify Image\n\nRice Doctor could not confirm that this is a rice leaf.\n\nPlease upload a clearer photograph.";
+                    }
+
+                    setStatus(
+                        "Image validation failed. Please try again.",
+                        "ಚಿತ್ರ ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ. ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ."
+                    );
+
+                    alert(message);
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Prediction failed.");
+                }
+
+                const diseaseElement = document.getElementById("disease");
+                diseaseElement.dataset.original = data.predicted_disease;
+                diseaseElement.textContent = translateDisease(data.predicted_disease);
+
+                document.getElementById("confidence").textContent =
+                    Number(data.confidence).toFixed(2) + "%";
+
+                const top = document.getElementById("topPredictions");
+                top.dataset.original = JSON.stringify(data.top_3_predictions);
+                top.innerHTML = "";
+
+                const topHeading = document.createElement("p");
+                const topStrong = document.createElement("strong");
+                topStrong.textContent = currentLanguage === "kn"
+                    ? "ಅಗ್ರ ಮುನ್ಸೂಚನೆಗಳು:"
+                    : "Top predictions:";
+                topHeading.appendChild(topStrong);
+                top.appendChild(topHeading);
+
+                data.top_3_predictions.forEach(item => {
+                    const p = document.createElement("p");
+                    p.textContent =
+                        translateDisease(item.disease) + ": " +
+                        Number(item.confidence).toFixed(2) + "%";
+                    top.appendChild(p);
+                });
+
+                latestAdvisory = data.advisory || null;
+                renderAdvisory();
+
+                result.style.display = "block";
+
+                setStatus(
+                    "Analysis completed.",
+                    "ವಿಶ್ಲೇಷಣೆ ಪೂರ್ಣಗೊಂಡಿದೆ."
+                );
+
+            } catch (error) {
+                setStatus(
+                    "Error: " + error.message,
+                    "ದೋಷ: " + error.message
+                );
+            } finally {
+                button.disabled = false;
+            }
+        }
+    </script>
+
+</body>
+
+</html>

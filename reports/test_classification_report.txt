@@ -1,0 +1,18 @@
+Test accuracy: 91.76%
+
+                       precision    recall  f1-score   support
+
+              Healthy       0.92      0.91      0.92       113
+bacterial_leaf_blight       0.99      1.00      1.00       118
+           brown_spot       0.95      0.80      0.87       114
+           leaf_blast       0.72      0.90      0.80        78
+           leaf_scald       0.96      0.90      0.93        77
+    narrow_brown_spot       0.87      0.90      0.89       115
+           neck_blast       1.00      1.00      1.00       102
+           rice_hispa       0.90      0.95      0.92       115
+        sheath_blight       0.89      0.86      0.87        92
+               tungro       0.99      0.95      0.97        83
+
+             accuracy                           0.92      1007
+            macro avg       0.92      0.92      0.92      1007
+         weighted avg       0.92      0.92      0.92      1007
